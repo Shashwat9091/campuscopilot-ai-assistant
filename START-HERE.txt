@@ -1,0 +1,20 @@
+CampusCopilot v1.8.0 — PostgreSQL + faster sync + deployment-ready
+
+IMPORTANT: This version no longer uses backend/data/store.json.
+PostgreSQL is required.
+
+FOR HOSTING:
+1. Read DEPLOYMENT.md.
+2. Push this folder to GitHub.
+3. Use the root render.yaml on Render to create the backend and PostgreSQL.
+4. Deploy the frontend folder on Vercel.
+5. Add the final Vercel and Render URLs to Google OAuth.
+
+FOR LOCAL RUNNING:
+1. Run setup-windows.ps1.
+2. Paste a PostgreSQL DATABASE_URL, OAuth credentials, and Gemini key.
+3. Run run-windows.ps1.
+4. Open http://localhost:5173.
+
+TO KEEP OLD TASKS/CHATS:
+Run the migrate:json command described in README.md after PostgreSQL is configured.
