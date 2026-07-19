@@ -132,17 +132,17 @@ export async function fetchRelevantEmails(tokens, options = {}) {
 
   const gmail = google.gmail({ version: "v1", auth: oauth2Client });
 
-  // Scan every Gmail message from the last 30 days. Gemini determines whether
+  // Scan every Gmail message from the last 15 days. Gemini determines whether
   // each message contains a genuine action item, so keyword-only Gmail filters
   // cannot silently hide valid tasks.
   const legacyKeywordQuery =
-    'newer_than:30d (deadline OR submit OR assignment OR registration OR placement OR exam OR form OR "last date" OR due) -category:promotions';
+    'newer_than:15d (deadline OR submit OR assignment OR registration OR placement OR exam OR form OR "last date" OR due) -category:promotions';
   const configuredQuery = String(process.env.GMAIL_SYNC_QUERY || "").trim();
-  const q = !configuredQuery || configuredQuery === legacyKeywordQuery ? "newer_than:30d" : configuredQuery;
+  const q = !configuredQuery || configuredQuery === legacyKeywordQuery ? "newer_than:15d" : configuredQuery;
 
   // This is only the Gmail API page size, not a total-message cap. Pagination
   // continues until Gmail has no nextPageToken, so every matching message in
-  // the 30-day window is considered.
+  // the 15-day window is considered.
   const configuredPageSize = Number(process.env.GMAIL_PAGE_SIZE || 500);
   const pageSize = Math.max(1, Math.min(500, Number.isFinite(configuredPageSize) ? configuredPageSize : 500));
   const configuredConcurrency = Number(process.env.GMAIL_FETCH_CONCURRENCY || 10);

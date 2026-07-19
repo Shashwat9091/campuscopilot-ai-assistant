@@ -415,7 +415,7 @@ function SharedSyncFeedback({ syncState }) {
   return (
     <div className="success">
       <CheckCircle2 size={18} />
-      Sync complete: all {result.fetched} emails found in the last 30 days were checked across {result.pagesFetched || 1} Gmail page{(result.pagesFetched || 1) === 1 ? "" : "s"}. Only {result.downloaded ?? result.fetched} new or unfinished emails needed full download; {result.analyzed} were newly analysed, {result.skippedAlreadyAnalyzed || 0} reused stored analysis, and {result.pendingTaskCount} pending or overdue tasks remain on the dashboard.
+      Sync complete: all {result.fetched} emails found in the last 15 days were checked across {result.pagesFetched || 1} Gmail page{(result.pagesFetched || 1) === 1 ? "" : "s"}. Only {result.downloaded ?? result.fetched} new or unfinished emails needed full download; {result.analyzed} were newly analysed, {result.skippedAlreadyAnalyzed || 0} reused stored analysis, and {result.pendingTaskCount} pending or overdue tasks remain on the dashboard.
     </div>
   );
 }

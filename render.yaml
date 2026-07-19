@@ -37,7 +37,7 @@ services:
       - key: APP_TIMEZONE
         value: Asia/Kolkata
       - key: GMAIL_SYNC_QUERY
-        value: newer_than:30d
+        value: newer_than:15d
       - key: GMAIL_PAGE_SIZE
         value: "500"
       - key: GMAIL_FETCH_CONCURRENCY
