@@ -38,8 +38,8 @@ services:
         value: Asia/Kolkata
       - key: GMAIL_SYNC_QUERY
         value: newer_than:15d
-      - key: GMAIL_PAGE_SIZE
-        value: "500"
+      - key: GMAIL_MAX_RESULTS
+        value: "30"
       - key: GMAIL_FETCH_CONCURRENCY
         value: "10"
       - key: AI_EMAIL_BATCH_SIZE

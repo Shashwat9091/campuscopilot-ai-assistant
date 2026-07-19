@@ -212,7 +212,7 @@ app.post("/api/manual-analyze", async (req, res) => {
 
 app.post("/api/gmail/sync", requireGoogleUser, async (req, res) => {
   try {
-    const skipMessageIds = new Set(await listCompletedGmailMessageIds(req.user.id, 30));
+    const skipMessageIds = new Set(await listCompletedGmailMessageIds(req.user.id, 15));
     const syncResult = await fetchRelevantEmails(req.user.googleTokens, { skipMessageIds });
     const emails = syncResult.emails;
     const tasks = [];
@@ -277,8 +277,9 @@ app.post("/api/gmail/sync", requireGoogleUser, async (req, res) => {
       downloaded: emails.length,
       pagesFetched: syncResult.pagesFetched,
       syncQuery: syncResult.query,
-      scanWindowDays: 30,
-      unlimitedWithinWindow: true,
+      scanWindowDays: 15,
+      mailLimit: syncResult.messageLimit || 30,
+      unlimitedWithinWindow: false,
       analyzed,
       skippedNoAction,
       skippedAlreadyAnalyzed,

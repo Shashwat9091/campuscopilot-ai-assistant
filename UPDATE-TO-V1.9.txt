@@ -1,0 +1,14 @@
+CampusCopilot v1.9 deployment update
+
+1. Copy the changed project files into the SAME GitHub repository.
+2. Run: git add .
+3. Run: git commit -m "Limit Gmail sync to 30 messages"
+4. Run: git push
+5. Render: Blueprint > Manual Sync, then backend > Manual Deploy > Clear build cache & deploy.
+6. Vercel redeploys automatically from the same repository.
+
+Keep these Render values:
+GMAIL_SYNC_QUERY=newer_than:15d
+GMAIL_MAX_RESULTS=30
+
+The existing Vercel and Render URLs remain unchanged because the same services are redeployed.

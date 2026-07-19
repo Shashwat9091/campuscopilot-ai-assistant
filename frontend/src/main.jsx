@@ -29,7 +29,7 @@ import {
 import "./styles.css";
 
 const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/$/, "");
-const APP_VERSION = "1.8.0";
+const APP_VERSION = "1.9.0";
 const AUTH_TOKEN_KEY = "campuscopilot.authToken";
 
 function getAuthToken() {
@@ -415,7 +415,7 @@ function SharedSyncFeedback({ syncState }) {
   return (
     <div className="success">
       <CheckCircle2 size={18} />
-      Sync complete: all {result.fetched} emails found in the last 15 days were checked across {result.pagesFetched || 1} Gmail page{(result.pagesFetched || 1) === 1 ? "" : "s"}. Only {result.downloaded ?? result.fetched} new or unfinished emails needed full download; {result.analyzed} were newly analysed, {result.skippedAlreadyAnalyzed || 0} reused stored analysis, and {result.pendingTaskCount} pending or overdue tasks remain on the dashboard.
+      Sync complete: Gmail checked the newest {result.fetched} of up to {result.mailLimit || 30} emails from the last {result.scanWindowDays || 15} days. Only {result.downloaded ?? result.fetched} new or unfinished emails needed full download; {result.analyzed} were newly analysed, {result.skippedAlreadyAnalyzed || 0} reused stored analysis, and {result.pendingTaskCount} pending or overdue tasks remain on the dashboard.
     </div>
   );
 }

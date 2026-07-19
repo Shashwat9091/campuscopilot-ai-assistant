@@ -132,19 +132,16 @@ export async function fetchRelevantEmails(tokens, options = {}) {
 
   const gmail = google.gmail({ version: "v1", auth: oauth2Client });
 
-  // Scan every Gmail message from the last 15 days. Gemini determines whether
-  // each message contains a genuine action item, so keyword-only Gmail filters
-  // cannot silently hide valid tasks.
-  const legacyKeywordQuery =
-    'newer_than:15d (deadline OR submit OR assignment OR registration OR placement OR exam OR form OR "last date" OR due) -category:promotions';
+  // Keep sync predictable for hosted deployments: inspect only the newest
+  // configured number of messages from the last 15 days. There is deliberately
+  // no pagination here, so one click cannot expand into hundreds of emails.
   const configuredQuery = String(process.env.GMAIL_SYNC_QUERY || "").trim();
-  const q = !configuredQuery || configuredQuery === legacyKeywordQuery ? "newer_than:15d" : configuredQuery;
-
-  // This is only the Gmail API page size, not a total-message cap. Pagination
-  // continues until Gmail has no nextPageToken, so every matching message in
-  // the 15-day window is considered.
-  const configuredPageSize = Number(process.env.GMAIL_PAGE_SIZE || 500);
-  const pageSize = Math.max(1, Math.min(500, Number.isFinite(configuredPageSize) ? configuredPageSize : 500));
+  const q = configuredQuery || "newer_than:15d";
+  const configuredLimit = Number(process.env.GMAIL_MAX_RESULTS || 30);
+  const messageLimit = Math.max(
+    1,
+    Math.min(100, Number.isFinite(configuredLimit) ? Math.floor(configuredLimit) : 30)
+  );
   const configuredConcurrency = Number(process.env.GMAIL_FETCH_CONCURRENCY || 10);
   const fetchConcurrency = Math.max(
     1,
@@ -154,26 +151,16 @@ export async function fetchRelevantEmails(tokens, options = {}) {
     ? options.skipMessageIds
     : new Set(options.skipMessageIds || []);
 
-  const messageRefs = [];
-  let pageToken;
-  let pagesFetched = 0;
+  const listResponse = await gmail.users.messages.list({
+    userId: "me",
+    q,
+    maxResults: messageLimit
+  });
 
-  do {
-    const listResponse = await gmail.users.messages.list({
-      userId: "me",
-      q,
-      maxResults: pageSize,
-      pageToken
-    });
+  const messageRefs = listResponse.data.messages || [];
 
-    pagesFetched += 1;
-    messageRefs.push(...(listResponse.data.messages || []));
-    pageToken = listResponse.data.nextPageToken || undefined;
-  } while (pageToken);
-
-  // Gmail message contents are immutable. Once an email has been analysed
-  // successfully, later syncs only need to see its ID in the list response;
-  // downloading the entire body again would waste most of the sync time.
+  // Gmail message contents are immutable. Already analysed messages count
+  // toward the 30-message sync window but are not downloaded or sent to Gemini.
   const refsToFetch = messageRefs.filter((item) => !skipMessageIds.has(item.id));
 
   const emails = await mapWithConcurrency(refsToFetch, fetchConcurrency, async (item) => {
@@ -189,7 +176,8 @@ export async function fetchRelevantEmails(tokens, options = {}) {
     emails,
     totalMatched: messageRefs.length,
     skippedKnown: messageRefs.length - refsToFetch.length,
-    pagesFetched,
-    query: q
+    pagesFetched: 1,
+    query: q,
+    messageLimit
   };
 }

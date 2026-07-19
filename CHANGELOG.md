@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.9.0
+
+- Restored a strict limit of 30 Gmail messages per sync.
+- Sync now checks only the newest messages from the last 15 days.
+- Removed Gmail pagination so a sync cannot expand into hundreds of messages.
+- Previously analysed messages are still skipped without downloading their bodies or calling Gemini.
+- Existing pending and overdue tasks remain in PostgreSQL until Completed or Ignore is selected.
+- Updated npm lockfiles to use the public npm registry and pinned the backend to Node.js 22 for deployment stability.
+
 ## v1.8.0
 
 - Enlarged the Resume Analyzer **COMING SOON** treatment with high-contrast styling and subtle motion.
